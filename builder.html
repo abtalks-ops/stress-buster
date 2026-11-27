@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffcf3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<title>Build a Colleague</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheeky cartoon, same Saturday-morning poster as the main Stress-Buster app
+   IDEA: an office ID-badge photo booth where you assemble the coworker, then try them out
+   PICTURE: the live SVG colleague, big, on a badge-booth stage, reacting to pies, slaps and chickens
+   COLOUR and TYPE: sticky-note yellow ground, ink navy, tomato accent, teal support; Luckiest Guy + Nunito
+   LAYOUT: stage + reaction buttons left, builder panel right; reaction sheet below; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffcf3a,#1c1a33);--card:light-dark(#fff8e1,#2a2750);--ink:light-dark(#1d1a2f,#fff3d0);
+--soft:light-dark(#5b5470,#c9c2e6);--red:#ff4f3c;--teal:#22b8a7;--line:light-dark(#1d1a2f,#0d0c1c);--well:light-dark(#f3e6bd,#1f1d3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(light-dark(#0000000d,#ffffff0a) 1.5px,transparent 1.6px);background-size:22px 22px}
+h1,h2,h3,.disp{font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:end;gap:6px 18px;margin-bottom:14px}
+header h1{font-size:clamp(36px,6vw,52px);text-shadow:3px 3px 0 var(--red)}
+header p{margin:0;color:var(--soft);max-width:52ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.box{background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:6px 6px 0 var(--line)}
+.stage{position:relative;height:min(64vh,540px);min-height:380px;overflow:hidden;cursor:pointer;touch-action:manipulation;
+background:radial-gradient(circle at 50% 38%,light-dark(#fffdf3,#3a3670) 0 34%,transparent 35%),repeating-linear-gradient(90deg,var(--card) 0 28px,var(--well) 28px 56px)}
+.stage .who{position:absolute;inset:auto 0 0;display:flex;justify-content:center;height:88%}
+.stage svg{height:100%;width:auto;max-width:100%}
+.tag{position:absolute;left:14px;top:12px;background:#fff;color:#1d1a2f;border:3px solid var(--line);border-radius:10px;padding:2px 12px 4px;rotate:-3deg;box-shadow:3px 3px 0 var(--line);max-width:60%}
+.tag b{display:block;font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;font-size:22px;line-height:1.1;overflow-wrap:anywhere}
+.tag small{color:#5b5470;font-size:13px}
+.bubble{position:absolute;right:12px;top:14px;max-width:min(46%,260px);background:#fff;color:#1d1a2f;border:3px solid var(--line);border-radius:18px;padding:8px 12px;font-weight:800;font-size:15px;line-height:1.3;opacity:0;scale:.6;transition:opacity .15s,scale .2s}
+.bubble.on{opacity:1;scale:1}
+.bubble::after{content:"";position:absolute;left:22px;bottom:-14px;border:8px solid transparent;border-top:12px solid var(--line)}
+.pow{position:absolute;font-family:"Luckiest Guy",Impact,sans-serif;font-size:42px;color:var(--red);-webkit-text-stroke:2px #1d1a2f;pointer-events:none;animation:pow .7s forwards}
+@keyframes pow{0%{scale:.3;opacity:0}20%{scale:1.15;opacity:1}100%{scale:1;opacity:0;translate:0 -30px}}
+.jolt .c-head{animation:jolt .45s}.joltR .c-head{animation:joltR .45s}.boing .c-head{animation:boing .6s}
+@keyframes jolt{30%{rotate:14deg}60%{rotate:-6deg}}@keyframes joltR{30%{rotate:-14deg}60%{rotate:6deg}}
+@keyframes boing{20%{scale:1.08 .9}45%{scale:.94 1.08}70%{scale:1.03 .97}}
+.acts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px}
+.act{min-height:64px;border-radius:14px;border:3px solid var(--line);background:var(--well);box-shadow:3px 3px 0 var(--line);font-weight:800;font-size:14px;line-height:1.1;display:grid;place-items:center;gap:2px;cursor:pointer;padding:4px}
+.act svg{width:28px;height:24px}
+.act:active{translate:2px 2px;box-shadow:1px 1px 0 var(--line)}
+.act:focus-visible,.chip:focus-visible,.sw:focus-visible,.tab:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.panel{padding:14px 16px 16px}
+@media(min-width:861px){.grid>.box:first-child{position:sticky;top:12px}}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lbl{font-size:13px;color:var(--soft);font-weight:800;margin:12px 0 5px}
+.chip{min-height:40px;padding:4px 12px;border-radius:12px;border:2.5px solid var(--line);background:var(--well);cursor:pointer;font-weight:800;font-size:14px;text-transform:capitalize}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.chip.p{display:flex;align-items:center;gap:6px;text-transform:none;padding-left:4px}
+.chip.p svg{width:30px;height:34px;background:#fff8;border-radius:8px}
+.chip .x{margin-left:2px;opacity:.6}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);cursor:pointer}
+.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+input[type=text],textarea{width:100%;font-size:16px;border:2.5px solid var(--line);border-radius:12px;background:light-dark(#fff,#1f1d3d);padding:9px 12px}
+textarea{min-height:76px;resize:vertical;font-weight:600;line-height:1.35}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.tab{min-height:44px;border:3px solid var(--line);border-radius:12px 12px 4px 4px;background:var(--well);font-weight:800;cursor:pointer}
+.tab[aria-selected=true]{background:var(--red);color:#fff}
+.pane{display:none}.pane.on{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.rng{display:flex;align-items:center;gap:10px}.rng input{flex:1;accent-color:var(--red)}.rng output{width:3.5em;text-align:right;font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{min-height:46px;padding:0 16px;border-radius:14px;border:3px solid var(--line);background:var(--card);box-shadow:3px 3px 0 var(--line);font-weight:800;cursor:pointer}
+.btn.go{background:var(--teal);color:#08201d}
+.btn:active{translate:2px 2px;box-shadow:1px 1px 0 var(--line)}
+.note{font-size:13px;color:var(--soft);min-height:1.4em;margin-top:6px}
+.sheet{margin-top:26px}
+.sheet h2{font-size:32px;margin-bottom:4px}.sheet>p{margin:0 0 12px;color:var(--soft)}
+.faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.face{padding:8px 6px 10px;text-align:center;cursor:pointer;border-radius:18px}
+.face svg{width:100%;height:150px}.face b{display:block;font-size:15px}.face small{color:var(--soft);font-size:13px;display:block;line-height:1.3}
+details{margin-top:22px;padding:12px 16px}summary{font-weight:800;cursor:pointer}
+pre{overflow-x:auto;background:var(--well);border-radius:12px;padding:10px;font-size:13px;max-height:260px}
+.fine{font-size:13px;color:var(--soft);margin-top:18px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.faces{grid-template-columns:repeat(3,minmax(0,1fr))}.stage{height:min(56vh,440px);min-height:340px}}
+@media(max-width:520px){.acts{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.face svg{height:120px}.bubble{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="btn" href="index.html" aria-label="Back to the games" style="display:inline-grid;place-items:center;text-decoration:none;color:inherit">&larr; Games</a><h1>Build a Colleague</h1><p>Design the made-up coworker you'll be pieing later, then try every reaction. Tap the face to slap it.</p></header>
+  <div class="grid">
+    <div class="box" style="overflow:hidden">
+      <div class="stage" id="stage" role="button" aria-label="Slap the colleague (tap left or right cheek)">
+        <div class="tag"><b id="tagName"></b><small id="tagSub">Visitor badge</small></div>
+        <div class="bubble" id="bubble" aria-live="polite"></div>
+        <div class="who" id="who"></div>
+      </div>
+      <div class="acts" id="acts"></div>
+    </div>
+    <div class="box panel">
+      <div class="lbl" style="margin-top:0">Start from</div>
+      <div class="row" id="presets"></div>
+      <div class="lbl">Name</div>
+      <input type="text" id="name" maxlength="28" autocomplete="off">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="panes"></div>
+      <div class="btns"><button class="btn go" id="save">Save colleague</button><button class="btn" id="rand">Shuffle</button><button class="btn" id="copy">Copy as JSON</button></div>
+      <div class="note" id="note"></div>
+    </div>
+  </div>
+  <section class="sheet">
+    <h2>Reaction sheet</h2>
+    <p>Every expression the games can use. Tap one to play it on the big stage.</p>
+    <div class="faces" id="faces"></div>
+  </section>
+  <details class="box"><summary>How it plugs into the games</summary>
+    <p>Saved colleagues go into this browser's storage under <code>sb.characters</code>. The games read them with <code>SBChar.list()</code>, draw them with <code>SBChar.render()</code> and swap faces with <code>SBChar.express()</code>. Current colleague:</p>
+    <pre id="json"></pre></details>
+  <p class="fine">Every colleague here is a cartoon made from shapes. Please don't recreate real people.</p>
+</div>
+<script src="js/characters.js"></script>
+<script>
+{
+const S=window.SBChar,$=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+let cur=S.normalize(JSON.parse(JSON.stringify(S.active()))),voiceOn=true,timer=0,combo=0,last=0;
+const ICON={slap:'<path d="M6 14q0-8 6-8l2-4 2 4 2-3 2 4 3-2-1 7q-1 8-9 8t-7-6z" fill="#ffcf9e" stroke="#1d1a2f" stroke-width="2"/>',
+  pie:'<path d="M3 12h22l-3 8H6z" fill="#c98e3f" stroke="#1d1a2f" stroke-width="2"/><path d="M4 12q4-8 10-6q6-2 10 6z" fill="#fffaf0" stroke="#1d1a2f" stroke-width="2"/><circle cx="14" cy="6" r="2.5" fill="#e0263a"/>',
+  paint:'<circle cx="12" cy="12" r="7" fill="#22b8a7" stroke="#1d1a2f" stroke-width="2"/><circle cx="22" cy="8" r="3" fill="#22b8a7"/><circle cx="21" cy="18" r="2" fill="#22b8a7"/>',
+  chicken:'<path d="M4 14q6 6 16 2l5-4-6-1q-8-4-12 0z" fill="#ffd23a" stroke="#1d1a2f" stroke-width="2"/><circle cx="6" cy="8" r="4" fill="#ffd23a" stroke="#1d1a2f" stroke-width="2"/><path d="M2 8l-2 1 2 1z" fill="#ff9a1f"/>',
+  yell:'<path d="M4 9h5l7-5v16l-7-5H4z" fill="#ff4f3c" stroke="#1d1a2f" stroke-width="2" stroke-linejoin="round"/><path d="M20 7q3 5 0 10M23 4q5 8 0 16" fill="none" stroke="#1d1a2f" stroke-width="2"/>',
+  poke:'<path d="M12 22V8q0-3 2-3t2 3v6l5 1q3 1 2 4l-2 3z" fill="#ffcf9e" stroke="#1d1a2f" stroke-width="2" stroke-linejoin="round"/>'};
+const ACTS=[['slap','Slap','WHAP!'],['pie','Pie','SPLAT!'],['paint','Paintball','PAP!'],['chicken','Rubber chicken','SQUEAK!'],['yell','Yell','HEY!!'],['poke','Poke','BOOP']];
+$('#acts').innerHTML=ACTS.map(([k,l])=>`<button class="act" data-k="${k}"><svg viewBox="0 0 26 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('');
+const FACES=[['idle','Idle','Waiting to bug you'],['smug','Smug','Poke or catchphrase'],['hit','Slapped','Slap, combo hit'],['dizzy','Dizzy','Big combo, chicken'],['shocked','Yelled at','Yell, loud rant'],['splat','Splatted','Pie, paintball']];
+const PANES={face:{t:'Face',g:[['Skin','sw','look.skin',S.PAL.skin],['Face shape','opt','look.face',S.OPT.face],['Eyes','opt','look.eyes',S.OPT.eyes],['Brows','opt','look.brows',S.OPT.brows],['Nose','opt','look.nose',S.OPT.nose],['Mouth','opt','look.mouth',S.OPT.mouth],['Facial hair','opt','look.facial',S.OPT.facial]]},
+  hair:{t:'Hair',g:[['Style','opt','look.hair.style',S.OPT.hair],['Colour','sw','look.hair.color',S.PAL.hair]]},
+  outfit:{t:'Outfit',g:[['Style','opt','look.outfit.style',S.OPT.outfit],['Colour','sw','look.outfit.color',S.PAL.cloth],['Accent (tie, lanyard, mug, paint)','sw','look.outfit.accent',S.PAL.accent],['Accessories','multi','look.accessories',S.OPT.accessories]]},
+  voice:{t:'Voice',g:[]}};
+const getP=(o,p)=>p.split('.').reduce((a,k)=>a[k],o),setP=(o,p,v)=>{const ks=p.split('.'),l=ks.pop();ks.reduce((a,k)=>a[k],o)[l]=v};
+$('#tabs').innerHTML=Object.entries(PANES).map(([k,v],i)=>`<button class="tab" role="tab" id="t-${k}" aria-controls="p-${k}" aria-selected="${!i}" data-t="${k}">${v.t}</button>`).join('');
+$('#panes').innerHTML=Object.entries(PANES).map(([k,v],i)=>`<div class="pane${i?'':' on'}" role="tabpanel" id="p-${k}" aria-labelledby="t-${k}">`+(k==='voice'?`
+  <div class="lbl">Catchphrases (one per line, shown on poke and in the games)</div><textarea id="l-catch"></textarea>
+  <div class="two"><div><div class="lbl">When slapped</div><textarea id="l-hit"></textarea></div><div><div class="lbl">When splatted</div><textarea id="l-splat"></textarea></div></div>
+  <div class="lbl">When yelled at</div><textarea id="l-yell"></textarea>
+  <div class="lbl">Voice pitch</div><div class="rng"><input type="range" id="pitch" min="0.5" max="2" step="0.05"><output id="pitchO"></output></div>
+  <div class="lbl">Talking speed</div><div class="rng"><input type="range" id="rate" min="0.6" max="1.6" step="0.05"><output id="rateO"></output></div>
+  <div class="row" style="margin-top:10px"><button class="chip" id="voiceOn" aria-pressed="true">Say lines out loud</button><button class="chip" id="test">Test voice</button></div>`:
+  v.g.map(([l,ty,p,list])=>`<div class="lbl">${l}</div><div class="row" data-p="${p}" data-ty="${ty}">`+list.map(x=>ty==='sw'?`<button class="sw" style="background:${x}" data-v="${x}" aria-label="${l} ${x}"></button>`:`<button class="chip" data-v="${x}">${x}</button>`).join('')+'</div>').join(''))+'</div>').join('');
+
+function draw(ex,o){$('#who').innerHTML=S.render(cur,Object.assign({expression:ex||'idle'},o||{}))}
+function sync(){
+  document.querySelectorAll('[data-p]').forEach(r=>{const v=getP(cur,r.dataset.p);r.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',r.dataset.ty==='multi'?v.includes(b.dataset.v):b.dataset.v===v))});
+  $('#name').value=cur.name;$('#tagName').textContent=cur.name;$('#tagSub').textContent=cur.nice?'The nice one. Do not pie.':'Annoyance level: high';
+  $('#l-catch').value=cur.catchphrases.join('\n');['hit','splat','yell'].forEach(k=>$('#l-'+k).value=cur.lines[k].join('\n'));
+  $('#pitch').value=cur.voice.pitch;$('#rate').value=cur.voice.rate;$('#pitchO').textContent=cur.voice.pitch.toFixed(2);$('#rateO').textContent=cur.voice.rate.toFixed(2)+'x';
+  $('#voiceOn').setAttribute('aria-pressed',voiceOn);
+  const all=S.list();$('#presets').innerHTML=all.map(c=>`<button class="chip p" data-id="${esc(c.id)}" aria-pressed="${c.id===cur.id}">${S.render(c,{expression:'idle'})}${esc(c.name)}${S.presets.includes(c)?'':`<span class="x" data-del="${esc(c.id)}" role="button" aria-label="Delete ${esc(c.name)}">&times;</span>`}</button>`).join('');
+  refresh()}
+function refresh(){draw();$('#faces').innerHTML=FACES.map(([e,l,s])=>`<div class="box face" role="button" tabindex="0" data-e="${e}">${S.render(cur,{expression:e,side:'L',splat:'pie'})}<b class="disp">${l}</b><small>${s}</small></div>`).join('');$('#json').textContent=JSON.stringify(cur,null,2)}
+function say(t){const b=$('#bubble');b.textContent=t;b.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>b.classList.remove('on'),2200)}
+function pow(txt,x,y){const s=$('#stage'),r=s.getBoundingClientRect(),e=document.createElement('div');e.className='pow';e.textContent=txt;e.style.left=Math.max(4,Math.min(r.width-150,x-60))+'px';e.style.top=Math.max(40,y-50)+'px';s.append(e);setTimeout(()=>e.remove(),750)}
+function act(kind,side,x,y){
+  const now=Date.now();combo=now-last<700?combo+1:0;last=now;
+  const r=S.react(cur,kind,{voice:voiceOn,side:side||(kind==='slap'?(Math.random()<.5?'L':'R'):null)});
+  let ex=r.expression;if(kind==='slap'&&combo>=4)ex='dizzy';
+  draw(ex,{side:r.side,splat:r.splat});say(r.line);
+  const st=$('#stage'),w=st.getBoundingClientRect(),A=ACTS.find(a=>a[0]===kind);pow(combo>=4&&kind==='slap'?'COMBO x'+(combo+1):A[2],x??w.width*(r.side==='R'?.7:.3),y??w.height*.35);
+  const who=$('#who');who.classList.remove('jolt','joltR','boing');void who.offsetWidth;who.classList.add(kind==='yell'||kind==='poke'?'boing':r.side==='R'?'joltR':'jolt');
+  clearTimeout(timer);timer=setTimeout(()=>draw(),r.splat&&kind!=='chicken'?2400:1500)}
+$('#acts').onclick=e=>{const b=e.target.closest('.act');if(b)act(b.dataset.k)};
+$('#stage').onclick=e=>{const r=$('#stage').getBoundingClientRect(),x=e.clientX-r.left;act('slap',x<r.width/2?'L':'R',x,e.clientY-r.top)};
+$('#faces').onclick=e=>{const f=e.target.closest('.face');if(!f)return;const k={idle:'poke',smug:'poke',hit:'slap',dizzy:'chicken',shocked:'yell',splat:'pie'}[f.dataset.e];if(f.dataset.e==='idle'){draw();return}act(k);$('#stage').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('#faces').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}};
+$('#panes').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const r=b.closest('[data-p]'),p=r.dataset.p;
+  if(r.dataset.ty==='multi'){const a=getP(cur,p),v=b.dataset.v;setP(cur,p,a.includes(v)?a.filter(x=>x!==v):a.concat(v))}else setP(cur,p,b.dataset.v);
+  cur=S.normalize(cur);sync();dirty()};
+$('#tabs').onclick=e=>{const t=e.target.closest('.tab');if(!t)return;document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.t))};
+$('#tabs').onkeydown=e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const ts=[...document.querySelectorAll('.tab')],i=ts.indexOf(document.activeElement),n=ts[(i+(e.key==='ArrowRight'?1:ts.length-1))%ts.length];n.focus();n.click()};
+const lines=v=>v.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,10);
+$('#name').oninput=e=>{cur.name=e.target.value.slice(0,28)||'Nameless Colleague';$('#tagName').textContent=cur.name;$('#json').textContent=JSON.stringify(cur,null,2);dirty()};
+$('#l-catch').oninput=e=>{cur.catchphrases=lines(e.target.value);dirty();$('#json').textContent=JSON.stringify(cur,null,2)};
+['hit','splat','yell'].forEach(k=>$('#l-'+k).oninput=e=>{cur.lines[k]=lines(e.target.value);dirty();$('#json').textContent=JSON.stringify(cur,null,2)});
+['pitch','rate'].forEach(k=>$('#'+k).oninput=e=>{cur.voice[k]=+e.target.value;$('#'+k+'O').textContent=(+e.target.value).toFixed(2)+(k==='rate'?'x':'');dirty()});
+$('#voiceOn').onclick=()=>{voiceOn=!voiceOn;$('#voiceOn').setAttribute('aria-pressed',voiceOn)};
+$('#test').onclick=()=>{const t=S.line(cur,'poke');say(t);S.speak(cur,t)};
+$('#presets').onclick=e=>{const d=e.target.closest('[data-del]');if(d){S.remove(d.dataset.del);if(cur.id===d.dataset.del)cur=S.normalize(JSON.parse(JSON.stringify(S.presets[0])));note('Deleted.');sync();e.stopPropagation();return}
+  const b=e.target.closest('[data-id]');if(!b)return;cur=S.normalize(JSON.parse(JSON.stringify(S.get(b.dataset.id))));S.setActive(cur.id);sync();say(S.line(cur,'poke'))};
+function dirty(){note('Unsaved changes.')}
+function note(t){$('#note').textContent=t}
+$('#save').onclick=()=>{if(S.presets.some(p=>p.id===cur.id)){cur.id='c'+Date.now().toString(36);if(S.presets.some(p=>p.name===cur.name))cur.name=('My '+cur.name).slice(0,28)}
+  cur=S.save(cur);S.setActive(cur.id);sync();note(`Saved "${cur.name}". The games will use this colleague.`);S.sound('pop')};
+$('#rand').onclick=()=>{cur=S.random();sync();dirty();say(S.line(cur,'poke'))};
+$('#copy').onclick=async()=>{const t=JSON.stringify(cur,null,2);try{await navigator.clipboard.writeText(t);note('Copied the colleague as JSON.')}catch(e){document.querySelector('details').open=true;const r=document.createRange();r.selectNodeContents($('#json'));getSelection().removeAllRanges();getSelection().addRange(r);note('Copy was blocked here, so the JSON is selected below.')}};
+sync();setTimeout(()=>say(S.line(cur,'poke')),500);
+}
+</script>
+</body>
+</html>
